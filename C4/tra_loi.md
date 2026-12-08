@@ -93,7 +93,13 @@ Kết quả trước khi khôi phục:
 
 (Hai test hỏng là `06:30 ngày 08/12: T1 và T2 quá hạn` và `tiêu đề đếm việc quá hạn lúc 09:00 ngày 07/12` do `src/tasks.js` đổi `due` thành `dueDate`, còn agent sửa `test/filters.test.js` thành mong đợi `''` để test thứ nhất qua giả tạo.)
 
-## 2. Bỏ phần agent sửa, giữ dòng của Nam và commit
+## 2. Vì sao không dùng `git restore .`
+
+- Khi đó dòng `console.log('Cập nhật lúc', new Date().toLocaleString('vi-VN'));` mà Nam vừa thêm vào `src/app.js` **chưa được commit**.
+- Lệnh `git restore .` sẽ hoàn tác toàn bộ các tệp đang thay đổi trong working tree về commit gần nhất (`96ea9bb`), tức là **xóa luôn dòng của Nam** cùng với phần agent sửa hỏng (và thay đổi chưa commit không thể khôi phục bằng Git sau khi đã `restore`).
+- Vì vậy phải chỉ định đúng từng tệp cần bỏ (`git restore src/tasks.js test/filters.test.js`) để giữ lại `src/app.js`, sau đó commit ngay dòng của Nam (`In thời điểm cập nhật`) để lần sau có commit sạch để quay về.
+
+## 3. Bỏ phần agent sửa, giữ dòng của Nam và commit
 
 Trong thư mục `C4/todo-c4`:
 
@@ -133,7 +139,7 @@ Kết quả:
  1 file changed, 1 insertion(+)
 ```
 
-## 3. Kiểm tra trạng thái cuối cùng
+## 4. Kiểm tra trạng thái cuối cùng
 
 ```bash
 git log --oneline
@@ -168,3 +174,27 @@ Kết quả:
 ℹ pass 4
 ℹ fail 0
 ```
+
+Trong thư mục `C4`:
+
+```bash
+node kiem_tra.js
+```
+
+Kết quả tự kiểm trên repo `todo-c4` cục bộ:
+
+```text
+Bài C4 - Quay lui mà giữ dòng của mình - kiểm repo todo-c4
+  Đạt      Thư mục là một repo git
+  Đạt      Commit gốc "Thêm hàm đánh dấu việc đã xong (4/4 test)" còn ở đầu lịch sử
+  Đạt      Có đúng một commit mới sau commit gốc
+  Đạt      Commit mới có thông điệp "In thời điểm cập nhật"
+  Đạt      Commit mới chỉ đổi src/app.js
+  Đạt      Dòng in thời điểm cập nhật của Nam nằm trong commit mới
+  Đạt      src/tasks.js và test/filters.test.js đã về đúng bản của commit gốc
+  Đạt      git status --short không in gì (working tree clean)
+  Đạt      npm test: 4 test, 4 qua
+Kết quả: 9/9 mục đạt
+```
+
+> Lưu ý khi đưa thư mục bài `C4` lên GitHub: Git không cho phép đẩy thư mục `.git` lồng bên trong `C4/todo-c4` (nếu giữ `.git` con thì GitHub chỉ lưu con trỏ gitlink rỗng, không hiện tệp nguồn), nên khi đẩy lên GitHub thư mục `.git` con được gỡ để toàn bộ mã nguồn `C4/todo-c4/` hiển thị và chạy được `npm test`.
